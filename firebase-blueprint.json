@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "India-only customer, seller, or owner user profile with verified mobile and PIN code",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "fullName": { "type": "string", "description": "Full display name" },
+        "email": { "type": "string", "description": "Google account email" },
+        "mobileNumber": { "type": "string", "description": "10-digit Indian mobile number" },
+        "mobileVerified": { "type": "boolean", "description": "Whether Indian mobile OTP verification completed" },
+        "role": { "type": "string", "enum": ["CUSTOMER", "SELLER", "OWNER"] },
+        "addressLine": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "pinCode": { "type": "string", "description": "6-digit Indian PIN code" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "fullName", "email", "mobileNumber", "mobileVerified", "role", "pinCode", "createdAt", "updatedAt"]
+    },
+    "SellerProfile": {
+      "title": "SellerProfile",
+      "description": "Indian seller KYC, GST, PAN, Aadhaar, bank settlement, and subscription details",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "gstNumber": { "type": "string" },
+        "panNumber": { "type": "string" },
+        "aadhaarLast4": { "type": "string" },
+        "kycStatus": { "type": "string", "enum": ["PENDING", "VERIFIED", "REJECTED"] },
+        "businessAddress": { "type": "string" },
+        "pickupPinCode": { "type": "string" },
+        "pickupCity": { "type": "string" },
+        "pickupState": { "type": "string" },
+        "bankAccountHolder": { "type": "string" },
+        "bankAccountNumber": { "type": "string" },
+        "ifscCode": { "type": "string" },
+        "subscriptionPlanId": { "type": "string" },
+        "subscriptionPlanName": { "type": "string" },
+        "subscriptionPriceInr": { "type": "number" },
+        "subscriptionPaid": { "type": "boolean" },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "SUSPENDED"] },
+        "otpVerified": { "type": "boolean" },
+        "totalEarningsInr": { "type": "number" },
+        "pendingSettlementInr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "businessName", "fullName", "email", "mobileNumber", "gstNumber", "panNumber", "aadhaarLast4", "kycStatus", "businessAddress", "pickupPinCode", "bankAccountHolder", "bankAccountNumber", "ifscCode", "subscriptionPlanId", "subscriptionPlanName", "subscriptionPriceInr", "subscriptionPaid", "approvalStatus", "otpVerified", "totalEarningsInr", "pendingSettlementInr", "createdAt", "updatedAt"]
+    },
+    "SellerStore": {
+      "title": "SellerStore",
+      "description": "Public branded seller mini-storefront for Create Your Own Store",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string" },
+        "storeSlug": { "type": "string" },
+        "storeName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "description": { "type": "string" },
+        "themePreset": { "type": "string", "enum": ["ROYAL_INDIGO", "SAFFRON_GOLD", "EMERALD_SILK", "OBSIDIAN_LUXE"] },
+        "logoUri": { "type": "string" },
+        "bannerUri": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "storeSlug", "storeName", "description", "themePreset", "contactPhone", "contactEmail", "published", "createdAt", "updatedAt"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Owner-managed seller subscription plans in INR",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "priceInr": { "type": "number" },
+        "validityDays": { "type": "number" },
+        "productLimit": { "type": "number" },
+        "catalogueLimit": { "type": "number" },
+        "commissionPercent": { "type": "number" },
+        "featuresSummary": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "priceInr", "validityDays", "productLimit", "catalogueLimit", "commissionPercent", "featuresSummary", "active", "createdAt", "updatedAt"]
+    },
+    "Catalogue": {
+      "title": "Catalogue",
+      "description": "Bulk and structured seller product catalogues pending owner approval",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "storeSlug": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "subcategory": { "type": "string" },
+        "uploadSource": { "type": "string", "enum": ["MANUAL", "CSV", "EXCEL", "ZIP"] },
+        "itemCount": { "type": "number" },
+        "approvalStatus": { "type": "string", "enum": ["DRAFT", "SUBMITTED", "APPROVED", "REJECTED"] },
+        "adminNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerName", "storeSlug", "title", "category", "subcategory", "uploadSource", "itemCount", "approvalStatus", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Marketplace product listing with GST, HSN, MRP, Selling Price in INR, stock, weight and SKU",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string" },
+        "catalogueId": { "type": "string" },
+        "storeSlug": { "type": "string" },
+        "storeName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "specifications": { "type": "string" },
+        "category": { "type": "string" },
+        "subcategory": { "type": "string" },
+        "sku": { "type": "string" },
+        "hsnCode": { "type": "string" },
+        "gstPercent": { "type": "number" },
+        "mrpInr": { "type": "number" },
+        "sellingPriceInr": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "weightGrams": { "type": "number" },
+        "dimensionsCm": { "type": "string" },
+        "variantsSummary": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "pickupPinCode": { "type": "string" },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "catalogueId", "storeSlug", "storeName", "title", "description", "category", "subcategory", "sku", "hsnCode", "gstPercent", "mrpInr", "sellingPriceInr", "stockQty", "weightGrams", "pickupPinCode", "approvalStatus", "createdAt", "updatedAt"]
+    },
+    "MarketplaceOrder": {
+      "title": "MarketplaceOrder",
+      "description": "End-to-end Indian e-commerce order with UPI/COD payment, 5-courier AWB, and pickup status",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerMobile": { "type": "string" },
+        "customerPinCode": { "type": "string" },
+        "customerAddress": { "type": "string" },
+        "customerCity": { "type": "string" },
+        "customerState": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "sellerPickupAddress": { "type": "string" },
+        "sellerPickupPinCode": { "type": "string" },
+        "productId": { "type": "string" },
+        "productTitle": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unitPriceInr": { "type": "number" },
+        "shippingFeeInr": { "type": "number" },
+        "gstAmountInr": { "type": "number" },
+        "totalAmountInr": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "COD"] },
+        "upiApp": { "type": "string" },
+        "upiIdOrRef": { "type": "string" },
+        "paymentStatus": { "type": "string", "enum": ["INITIATED", "PAID", "FAILED", "COD_PENDING", "COD_COLLECTED", "REFUNDED"] },
+        "razorpayPaymentId": { "type": "string" },
+        "orderStatus": { "type": "string", "enum": ["PLACED", "CONFIRMED", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "RTO", "RETURN_REQUESTED"] },
+        "courierPartner": { "type": "string", "enum": ["SHIPROCKET", "ECOM_EXPRESS", "XPRESSBEES", "BLUEDART", "DELHIVERY", "UNASSIGNED"] },
+        "awbNumber": { "type": "string" },
+        "trackingUrl": { "type": "string" },
+        "pickupStatus": { "type": "string", "enum": ["PICKUP_PENDING", "PICKUP_SCHEDULED", "PICKUP_ASSIGNED", "PICKUP_ARRIVED", "PARCEL_PICKED_UP", "PICKUP_FAILED", "RESCHEDULE_PICKUP"] },
+        "pickupDate": { "type": "string" },
+        "pickupBookingId": { "type": "string" },
+        "codRemitted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerId", "customerName", "customerMobile", "customerPinCode", "customerAddress", "sellerId", "sellerName", "sellerPickupAddress", "sellerPickupPinCode", "productId", "productTitle", "quantity", "unitPriceInr", "shippingFeeInr", "gstAmountInr", "totalAmountInr", "paymentMethod", "paymentStatus", "orderStatus", "courierPartner", "pickupStatus", "codRemitted", "createdAt", "updatedAt"]
+    },
+    "AbandonedCheckout": {
+      "title": "AbandonedCheckout",
+      "description": "Incomplete checkout / payment drop-off record visible in Admin Dashboard",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerMobile": { "type": "string" },
+        "productId": { "type": "string" },
+        "productTitle": { "type": "string" },
+        "amountInr": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "upiApp": { "type": "string" },
+        "stage": { "type": "string", "enum": ["PAYMENT_INITIATED", "PAYMENT_FAILED", "ABANDONED"] },
+        "failureReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "customerMobile", "productId", "productTitle", "amountInr", "paymentMethod", "stage", "createdAt", "updatedAt"]
+    },
+    "AdminSmsLog": {
+      "title": "AdminSmsLog",
+      "description": "SMS notification dispatched to Owner Mobile 6204879354",
+      "type": "object",
+      "properties": {
+        "actorUserId": { "type": "string" },
+        "adminMobile": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["NEW_ORDER", "PAYMENT_SUCCESS", "PAYMENT_FAILED", "ORDER_CANCELLED", "ABANDONED_PAYMENT"] },
+        "customerName": { "type": "string" },
+        "customerMobile": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "amountInr": { "type": "number" },
+        "paymentStatus": { "type": "string" },
+        "messageBody": { "type": "string" },
+        "gatewayMode": { "type": "string", "enum": ["SANDBOX", "LIVE"] },
+        "deliveryStatus": { "type": "string", "enum": ["SENT", "SANDBOX_LOGGED", "FAILED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUserId", "adminMobile", "eventType", "customerName", "customerMobile", "orderNumber", "amountInr", "paymentStatus", "messageBody", "gatewayMode", "deliveryStatus", "createdAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Customer support complaint tracked in Owner Dashboard",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "subject": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_REVIEW", "RESOLVED"] },
+        "adminReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "orderNumber", "subject", "details", "status", "createdAt", "updatedAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Owner-controlled marketplace banners, commissions, courier auto-selection, and sandbox flags",
+      "type": "object",
+      "properties": {
+        "heroBannerTitle": { "type": "string" },
+        "heroBannerSubtitle": { "type": "string" },
+        "promoStripText": { "type": "string" },
+        "defaultCommissionPercent": { "type": "number" },
+        "autoCourierMode": { "type": "string", "enum": ["CHEAPEST", "FASTEST", "BALANCED"] },
+        "sandboxMode": { "type": "boolean" },
+        "adminAlertMobile": { "type": "string" },
+        "featuredCategories": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["heroBannerTitle", "heroBannerSubtitle", "promoStripText", "defaultCommissionPercent", "autoCourierMode", "sandboxMode", "adminAlertMobile", "featuredCategories", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated by UID or Super Admin"
+    },
+    "/sellers/{sellerId}": {
+      "schema": { "$ref": "#/entities/SellerProfile" },
+      "description": "Private seller KYC, bank details, and subscription status"
+    },
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/SellerStore" },
+      "description": "Public branded seller mini-storefronts"
+    },
+    "/subscriptionPlans/{planId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPlan" },
+      "description": "Configurable INR seller subscription plans"
+    },
+    "/catalogues/{catalogueId}": {
+      "schema": { "$ref": "#/entities/Catalogue" },
+      "description": "Seller catalogue batches submitted for approval"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Marketplace products with Indian GST and HSN metadata"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/MarketplaceOrder" },
+      "description": "Customer orders, UPI/COD payments, courier AWB, and pickup status"
+    },
+    "/abandonedCheckouts/{checkoutId}": {
+      "schema": { "$ref": "#/entities/AbandonedCheckout" },
+      "description": "Incomplete checkout and payment drop-offs for Admin Dashboard"
+    },
+    "/adminSmsLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminSmsLog" },
+      "description": "SMS alerts dispatched exclusively to Admin Mobile 6204879354"
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Customer complaints managed by Super Admin"
+    },
+    "/platformSettings/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Super Admin global marketplace configuration"
+    }
+  }
+}

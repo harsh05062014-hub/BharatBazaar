@@ -1,0 +1,494 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (request.auth.token.email == 'princrohit@gmail.com' ||
+         request.auth.token.email == 'princerohit844@gmail.com');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidIndianMobile(mobile) {
+      return mobile is string && mobile.size() == 10 && mobile.matches('^[6-9][0-9]{9}$');
+    }
+
+    function isValidIndianPin(pin) {
+      return pin is string && pin.size() == 6 && pin.matches('^[1-9][0-9]{5}$');
+    }
+
+    // --- Validation Helpers ---
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 150 &&
+        isValidIndianMobile(data.mobileNumber) &&
+        data.mobileVerified is bool &&
+        data.role in ['CUSTOMER', 'SELLER', 'OWNER'] &&
+        isValidIndianPin(data.pinCode) &&
+        (!('addressLine' in data) || (data.addressLine is string && data.addressLine.size() <= 300)) &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
+        (!('state' in data) || (data.state is string && data.state.size() <= 80)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSellerProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 120 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 150 &&
+        isValidIndianMobile(data.mobileNumber) &&
+        data.gstNumber is string && data.gstNumber.size() >= 10 && data.gstNumber.size() <= 20 &&
+        data.panNumber is string && data.panNumber.size() == 10 &&
+        data.aadhaarLast4 is string && data.aadhaarLast4.size() == 4 && data.aadhaarLast4.matches('^[0-9]{4}$') &&
+        data.kycStatus in ['PENDING', 'VERIFIED', 'REJECTED'] &&
+        data.businessAddress is string && data.businessAddress.size() >= 5 && data.businessAddress.size() <= 300 &&
+        isValidIndianPin(data.pickupPinCode) &&
+        (!('pickupCity' in data) || (data.pickupCity is string && data.pickupCity.size() <= 80)) &&
+        (!('pickupState' in data) || (data.pickupState is string && data.pickupState.size() <= 80)) &&
+        data.bankAccountHolder is string && data.bankAccountHolder.size() >= 2 && data.bankAccountHolder.size() <= 100 &&
+        data.bankAccountNumber is string && data.bankAccountNumber.size() >= 6 && data.bankAccountNumber.size() <= 24 &&
+        data.ifscCode is string && data.ifscCode.size() == 11 &&
+        data.subscriptionPlanId is string && data.subscriptionPlanId.size() >= 1 && data.subscriptionPlanId.size() <= 64 &&
+        data.subscriptionPlanName is string && data.subscriptionPlanName.size() >= 1 && data.subscriptionPlanName.size() <= 64 &&
+        data.subscriptionPriceInr is number && data.subscriptionPriceInr >= 0 && data.subscriptionPriceInr <= 100000 &&
+        data.subscriptionPaid is bool &&
+        data.approvalStatus in ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'] &&
+        data.otpVerified is bool &&
+        data.totalEarningsInr is number && data.totalEarningsInr >= 0 &&
+        data.pendingSettlementInr is number && data.pendingSettlementInr >= 0 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSellerStore(data) {
+      return data.sellerId is string && data.sellerId.size() >= 1 && data.sellerId.size() <= 128 &&
+        data.storeSlug is string && data.storeSlug.size() >= 2 && data.storeSlug.size() <= 60 && data.storeSlug.matches('^[a-z0-9\\-]+$') &&
+        data.storeName is string && data.storeName.size() >= 2 && data.storeName.size() <= 100 &&
+        (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 160)) &&
+        data.description is string && data.description.size() <= 600 &&
+        data.themePreset in ['ROYAL_INDIGO', 'SAFFRON_GOLD', 'EMERALD_SILK', 'OBSIDIAN_LUXE'] &&
+        (!('logoUri' in data) || (data.logoUri is string && data.logoUri.size() <= 500)) &&
+        (!('bannerUri' in data) || (data.bannerUri is string && data.bannerUri.size() <= 500)) &&
+        isValidIndianMobile(data.contactPhone) &&
+        data.contactEmail is string && data.contactEmail.size() >= 5 && data.contactEmail.size() <= 150 &&
+        (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
+        (!('state' in data) || (data.state is string && data.state.size() <= 80)) &&
+        data.published is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSubscriptionPlan(data) {
+      return data.code is string && data.code.size() >= 2 && data.code.size() <= 32 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 64 &&
+        data.priceInr is number && data.priceInr >= 0 && data.priceInr <= 100000 &&
+        data.validityDays is int && data.validityDays >= 1 && data.validityDays <= 3650 &&
+        data.productLimit is int && data.productLimit >= 1 && data.productLimit <= 1000000 &&
+        data.catalogueLimit is int && data.catalogueLimit >= 1 && data.catalogueLimit <= 100000 &&
+        data.commissionPercent is number && data.commissionPercent >= 0 && data.commissionPercent <= 50 &&
+        data.featuresSummary is string && data.featuresSummary.size() <= 400 &&
+        data.active is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCatalogue(data) {
+      return data.sellerId is string && data.sellerId.size() >= 1 && data.sellerId.size() <= 128 &&
+        data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 120 &&
+        data.storeSlug is string && data.storeSlug.size() >= 2 && data.storeSlug.size() <= 60 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
+        data.subcategory is string && data.subcategory.size() >= 1 && data.subcategory.size() <= 80 &&
+        data.uploadSource in ['MANUAL', 'CSV', 'EXCEL', 'ZIP'] &&
+        data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 10000 &&
+        data.approvalStatus in ['DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED'] &&
+        (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 400)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProduct(data) {
+      return data.sellerId is string && data.sellerId.size() >= 1 && data.sellerId.size() <= 128 &&
+        data.catalogueId is string && data.catalogueId.size() >= 1 && data.catalogueId.size() <= 128 &&
+        data.storeSlug is string && data.storeSlug.size() >= 2 && data.storeSlug.size() <= 60 &&
+        data.storeName is string && data.storeName.size() >= 2 && data.storeName.size() <= 120 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+        data.description is string && data.description.size() <= 1500 &&
+        (!('specifications' in data) || (data.specifications is string && data.specifications.size() <= 1000)) &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
+        data.subcategory is string && data.subcategory.size() >= 1 && data.subcategory.size() <= 80 &&
+        data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 64 &&
+        data.hsnCode is string && data.hsnCode.size() >= 4 && data.hsnCode.size() <= 12 &&
+        data.gstPercent is number && data.gstPercent >= 0 && data.gstPercent <= 28 &&
+        data.mrpInr is number && data.mrpInr >= 1 && data.mrpInr <= 10000000 &&
+        data.sellingPriceInr is number && data.sellingPriceInr >= 1 && data.sellingPriceInr <= data.mrpInr &&
+        data.stockQty is int && data.stockQty >= 0 && data.stockQty <= 1000000 &&
+        data.weightGrams is int && data.weightGrams >= 10 && data.weightGrams <= 500000 &&
+        (!('dimensionsCm' in data) || (data.dimensionsCm is string && data.dimensionsCm.size() <= 60)) &&
+        (!('variantsSummary' in data) || (data.variantsSummary is string && data.variantsSummary.size() <= 300)) &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500)) &&
+        isValidIndianPin(data.pickupPinCode) &&
+        data.approvalStatus in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrder(data) {
+      return data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 40 &&
+        data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+        isValidIndianMobile(data.customerMobile) &&
+        isValidIndianPin(data.customerPinCode) &&
+        data.customerAddress is string && data.customerAddress.size() >= 5 && data.customerAddress.size() <= 300 &&
+        (!('customerCity' in data) || (data.customerCity is string && data.customerCity.size() <= 80)) &&
+        (!('customerState' in data) || (data.customerState is string && data.customerState.size() <= 80)) &&
+        data.sellerId is string && data.sellerId.size() >= 1 && data.sellerId.size() <= 128 &&
+        data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 120 &&
+        data.sellerPickupAddress is string && data.sellerPickupAddress.size() >= 5 && data.sellerPickupAddress.size() <= 300 &&
+        isValidIndianPin(data.sellerPickupPinCode) &&
+        data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128 &&
+        data.productTitle is string && data.productTitle.size() >= 2 && data.productTitle.size() <= 160 &&
+        data.quantity is int && data.quantity >= 1 && data.quantity <= 1000 &&
+        data.unitPriceInr is number && data.unitPriceInr >= 1 &&
+        data.shippingFeeInr is number && data.shippingFeeInr >= 0 &&
+        data.gstAmountInr is number && data.gstAmountInr >= 0 &&
+        data.totalAmountInr is number && data.totalAmountInr >= 1 &&
+        data.paymentMethod in ['UPI', 'COD'] &&
+        (!('upiApp' in data) || (data.upiApp is string && data.upiApp.size() <= 32)) &&
+        (!('upiIdOrRef' in data) || (data.upiIdOrRef is string && data.upiIdOrRef.size() <= 100)) &&
+        data.paymentStatus in ['INITIATED', 'PAID', 'FAILED', 'COD_PENDING', 'COD_COLLECTED', 'REFUNDED'] &&
+        (!('razorpayPaymentId' in data) || (data.razorpayPaymentId is string && data.razorpayPaymentId.size() <= 100)) &&
+        data.orderStatus in ['PLACED', 'CONFIRMED', 'PACKED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED', 'RTO', 'RETURN_REQUESTED'] &&
+        data.courierPartner in ['SHIPROCKET', 'ECOM_EXPRESS', 'XPRESSBEES', 'BLUEDART', 'DELHIVERY', 'UNASSIGNED'] &&
+        (!('awbNumber' in data) || (data.awbNumber is string && data.awbNumber.size() <= 64)) &&
+        (!('trackingUrl' in data) || (data.trackingUrl is string && data.trackingUrl.size() <= 300)) &&
+        data.pickupStatus in ['PICKUP_PENDING', 'PICKUP_SCHEDULED', 'PICKUP_ASSIGNED', 'PICKUP_ARRIVED', 'PARCEL_PICKED_UP', 'PICKUP_FAILED', 'RESCHEDULE_PICKUP'] &&
+        (!('pickupDate' in data) || (data.pickupDate is string && data.pickupDate.size() <= 40)) &&
+        (!('pickupBookingId' in data) || (data.pickupBookingId is string && data.pickupBookingId.size() <= 80)) &&
+        data.codRemitted is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAbandonedCheckout(data) {
+      return data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+        isValidIndianMobile(data.customerMobile) &&
+        data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128 &&
+        data.productTitle is string && data.productTitle.size() >= 2 && data.productTitle.size() <= 160 &&
+        data.amountInr is number && data.amountInr >= 1 &&
+        data.paymentMethod is string && data.paymentMethod.size() >= 2 && data.paymentMethod.size() <= 20 &&
+        (!('upiApp' in data) || (data.upiApp is string && data.upiApp.size() <= 32)) &&
+        data.stage in ['PAYMENT_INITIATED', 'PAYMENT_FAILED', 'ABANDONED'] &&
+        (!('failureReason' in data) || (data.failureReason is string && data.failureReason.size() <= 240)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAdminSmsLog(data) {
+      return data.actorUserId is string && data.actorUserId.size() >= 1 && data.actorUserId.size() <= 128 &&
+        data.adminMobile == '6204879354' &&
+        data.eventType in ['NEW_ORDER', 'PAYMENT_SUCCESS', 'PAYMENT_FAILED', 'ORDER_CANCELLED', 'ABANDONED_PAYMENT'] &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+        isValidIndianMobile(data.customerMobile) &&
+        data.orderNumber is string && data.orderNumber.size() >= 2 && data.orderNumber.size() <= 40 &&
+        data.amountInr is number && data.amountInr >= 0 &&
+        data.paymentStatus is string && data.paymentStatus.size() >= 2 && data.paymentStatus.size() <= 40 &&
+        data.messageBody is string && data.messageBody.size() >= 5 && data.messageBody.size() <= 500 &&
+        data.gatewayMode in ['SANDBOX', 'LIVE'] &&
+        data.deliveryStatus in ['SENT', 'SANDBOX_LOGGED', 'FAILED'] &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidComplaint(data) {
+      return data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+        data.orderNumber is string && data.orderNumber.size() >= 2 && data.orderNumber.size() <= 40 &&
+        data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 120 &&
+        data.details is string && data.details.size() >= 5 && data.details.size() <= 1000 &&
+        data.status in ['OPEN', 'IN_REVIEW', 'RESOLVED'] &&
+        (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 600)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPlatformConfig(data) {
+      return data.heroBannerTitle is string && data.heroBannerTitle.size() >= 2 && data.heroBannerTitle.size() <= 120 &&
+        data.heroBannerSubtitle is string && data.heroBannerSubtitle.size() <= 240 &&
+        data.promoStripText is string && data.promoStripText.size() <= 160 &&
+        data.defaultCommissionPercent is number && data.defaultCommissionPercent >= 0 && data.defaultCommissionPercent <= 50 &&
+        data.autoCourierMode in ['CHEAPEST', 'FASTEST', 'BALANCED'] &&
+        data.sandboxMode is bool &&
+        data.adminAlertMobile == '6204879354' &&
+        data.featuredCategories is list && data.featuredCategories.size() <= 12 &&
+        (data.featuredCategories.size() == 0 || data.featuredCategories[0] is string) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Users (PII isolated to owner or Super Admin)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isSuperAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isSuperAdmin());
+      allow create: if isSignedIn() && isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'fullName', 'email', 'mobileNumber', 'mobileVerified', 'role', 'pinCode', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'fullName', 'email', 'mobileNumber', 'mobileVerified', 'role', 'addressLine', 'city', 'state', 'pinCode', 'createdAt', 'updatedAt']) &&
+        (incoming().role == 'CUSTOMER' || (incoming().role == 'OWNER' && isSuperAdmin())) &&
+        isValidUserProfile(incoming());
+      allow update: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt && (
+          isSuperAdmin() ||
+          (request.auth.uid == userId &&
+           incoming().role == existing().role &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'mobileNumber', 'mobileVerified', 'addressLine', 'city', 'state', 'pinCode', 'updatedAt']))
+        );
+      allow delete: if isSuperAdmin() && isValidId(userId);
+    }
+
+    // 2. Sellers (Private KYC, PAN, Aadhaar, Bank Details isolated to Seller or Super Admin)
+    match /sellers/{sellerId} {
+      allow get: if isSignedIn() && isValidId(sellerId) && (request.auth.uid == sellerId || isSuperAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isSuperAdmin());
+      allow create: if isSignedIn() && isValidId(sellerId) &&
+        (request.auth.uid == sellerId || isSuperAdmin()) &&
+        incoming().userId == sellerId &&
+        incoming().keys().hasAll(['userId', 'businessName', 'fullName', 'email', 'mobileNumber', 'gstNumber', 'panNumber', 'aadhaarLast4', 'kycStatus', 'businessAddress', 'pickupPinCode', 'bankAccountHolder', 'bankAccountNumber', 'ifscCode', 'subscriptionPlanId', 'subscriptionPlanName', 'subscriptionPriceInr', 'subscriptionPaid', 'approvalStatus', 'otpVerified', 'totalEarningsInr', 'pendingSettlementInr', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'businessName', 'fullName', 'email', 'mobileNumber', 'gstNumber', 'panNumber', 'aadhaarLast4', 'kycStatus', 'businessAddress', 'pickupPinCode', 'pickupCity', 'pickupState', 'bankAccountHolder', 'bankAccountNumber', 'ifscCode', 'subscriptionPlanId', 'subscriptionPlanName', 'subscriptionPriceInr', 'subscriptionPaid', 'approvalStatus', 'otpVerified', 'totalEarningsInr', 'pendingSettlementInr', 'createdAt', 'updatedAt']) &&
+        (isSuperAdmin() || (incoming().approvalStatus == 'PENDING' && incoming().kycStatus == 'PENDING' && incoming().totalEarningsInr == 0 && incoming().pendingSettlementInr == 0)) &&
+        isValidSellerProfile(incoming());
+      allow update: if isSignedIn() && isValidId(sellerId) && isValidSellerProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt && (
+          isSuperAdmin() ||
+          (request.auth.uid == sellerId &&
+           incoming().approvalStatus == existing().approvalStatus &&
+           incoming().kycStatus == existing().kycStatus &&
+           incoming().totalEarningsInr == existing().totalEarningsInr &&
+           incoming().pendingSettlementInr == existing().pendingSettlementInr &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['businessName', 'businessAddress', 'pickupPinCode', 'pickupCity', 'pickupState', 'bankAccountHolder', 'bankAccountNumber', 'ifscCode', 'subscriptionPlanId', 'subscriptionPlanName', 'subscriptionPriceInr', 'subscriptionPaid', 'otpVerified', 'updatedAt']))
+        );
+      allow delete: if isSuperAdmin() && isValidId(sellerId);
+    }
+
+    // 3. Seller Mini-Stores (Public non-PII storefront data)
+    match /stores/{storeId} {
+      allow get: if isSignedIn() && isValidId(storeId) &&
+        (existing().published == true || existing().sellerId == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() &&
+        (resource.data.published == true || resource.data.sellerId == request.auth.uid || isSuperAdmin());
+      allow create: if isSignedIn() && isValidId(storeId) &&
+        (incoming().sellerId == request.auth.uid || isSuperAdmin()) &&
+        incoming().keys().hasAll(['sellerId', 'storeSlug', 'storeName', 'description', 'themePreset', 'contactPhone', 'contactEmail', 'published', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['sellerId', 'storeSlug', 'storeName', 'tagline', 'description', 'themePreset', 'logoUri', 'bannerUri', 'contactPhone', 'contactEmail', 'city', 'state', 'published', 'createdAt', 'updatedAt']) &&
+        isValidSellerStore(incoming());
+      allow update: if isSignedIn() && isValidId(storeId) && isValidSellerStore(incoming()) &&
+        incoming().sellerId == existing().sellerId &&
+        incoming().createdAt == existing().createdAt && (
+          isSuperAdmin() ||
+          (existing().sellerId == request.auth.uid &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['storeSlug', 'storeName', 'tagline', 'description', 'themePreset', 'logoUri', 'bannerUri', 'contactPhone', 'contactEmail', 'city', 'state', 'published', 'updatedAt']))
+        );
+      allow delete: if isSignedIn() && isValidId(storeId) && (existing().sellerId == request.auth.uid || isSuperAdmin());
+    }
+
+    // 4. Subscription Plans (Owner manages; signed-in sellers view active plans)
+    match /subscriptionPlans/{planId} {
+      allow get: if isSignedIn() && isValidId(planId);
+      allow list: if isSignedIn() && (resource.data.active == true || isSuperAdmin());
+      allow create: if isSuperAdmin() && isValidId(planId) &&
+        incoming().keys().hasAll(['code', 'name', 'priceInr', 'validityDays', 'productLimit', 'catalogueLimit', 'commissionPercent', 'featuresSummary', 'active', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['code', 'name', 'priceInr', 'validityDays', 'productLimit', 'catalogueLimit', 'commissionPercent', 'featuresSummary', 'active', 'createdAt', 'updatedAt']) &&
+        isValidSubscriptionPlan(incoming());
+      allow update: if isSuperAdmin() && isValidId(planId) && isValidSubscriptionPlan(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'priceInr', 'validityDays', 'productLimit', 'catalogueLimit', 'commissionPercent', 'featuresSummary', 'active', 'updatedAt']);
+      allow delete: if isSuperAdmin() && isValidId(planId);
+    }
+
+    // 5. Catalogues
+    match /catalogues/{catalogueId} {
+      allow get: if isSignedIn() && isValidId(catalogueId) &&
+        (existing().sellerId == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() &&
+        (resource.data.sellerId == request.auth.uid || isSuperAdmin());
+      allow create: if isSignedIn() && isValidId(catalogueId) &&
+        (incoming().sellerId == request.auth.uid || isSuperAdmin()) &&
+        incoming().keys().hasAll(['sellerId', 'sellerName', 'storeSlug', 'title', 'category', 'subcategory', 'uploadSource', 'itemCount', 'approvalStatus', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['sellerId', 'sellerName', 'storeSlug', 'title', 'category', 'subcategory', 'uploadSource', 'itemCount', 'approvalStatus', 'adminNotes', 'createdAt', 'updatedAt']) &&
+        (isSuperAdmin() || incoming().approvalStatus in ['DRAFT', 'SUBMITTED']) &&
+        isValidCatalogue(incoming());
+      allow update: if isSignedIn() && isValidId(catalogueId) && isValidCatalogue(incoming()) &&
+        incoming().sellerId == existing().sellerId &&
+        incoming().createdAt == existing().createdAt && (
+          isSuperAdmin() ||
+          (existing().sellerId == request.auth.uid &&
+           incoming().approvalStatus in ['DRAFT', 'SUBMITTED'] &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'subcategory', 'uploadSource', 'itemCount', 'approvalStatus', 'updatedAt']))
+        );
+      allow delete: if isSignedIn() && isValidId(catalogueId) &&
+        (existing().sellerId == request.auth.uid || isSuperAdmin());
+    }
+
+    // 6. Products
+    match /products/{productId} {
+      allow get: if isSignedIn() && isValidId(productId) &&
+        (existing().approvalStatus == 'APPROVED' || existing().sellerId == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() &&
+        (resource.data.approvalStatus == 'APPROVED' || resource.data.sellerId == request.auth.uid || isSuperAdmin());
+      allow create: if isSignedIn() && isValidId(productId) &&
+        (incoming().sellerId == request.auth.uid || isSuperAdmin()) &&
+        incoming().keys().hasAll(['sellerId', 'catalogueId', 'storeSlug', 'storeName', 'title', 'description', 'category', 'subcategory', 'sku', 'hsnCode', 'gstPercent', 'mrpInr', 'sellingPriceInr', 'stockQty', 'weightGrams', 'pickupPinCode', 'approvalStatus', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['sellerId', 'catalogueId', 'storeSlug', 'storeName', 'title', 'description', 'specifications', 'category', 'subcategory', 'sku', 'hsnCode', 'gstPercent', 'mrpInr', 'sellingPriceInr', 'stockQty', 'weightGrams', 'dimensionsCm', 'variantsSummary', 'imageUrl', 'pickupPinCode', 'approvalStatus', 'createdAt', 'updatedAt']) &&
+        (isSuperAdmin() || incoming().approvalStatus == 'PENDING') &&
+        isValidProduct(incoming());
+      allow update: if isSignedIn() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().sellerId == existing().sellerId &&
+        incoming().createdAt == existing().createdAt && (
+          isSuperAdmin() ||
+          (existing().sellerId == request.auth.uid &&
+           incoming().approvalStatus == existing().approvalStatus &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'specifications', 'category', 'subcategory', 'sku', 'hsnCode', 'gstPercent', 'mrpInr', 'sellingPriceInr', 'stockQty', 'weightGrams', 'dimensionsCm', 'variantsSummary', 'imageUrl', 'pickupPinCode', 'updatedAt']))
+        );
+      allow delete: if isSignedIn() && isValidId(productId) &&
+        (existing().sellerId == request.auth.uid || isSuperAdmin());
+    }
+
+    // 7. Orders (Customer + Seller + Super Admin tiered updates with terminal state locking)
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) &&
+        (existing().customerId == request.auth.uid || existing().sellerId == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() &&
+        (resource.data.customerId == request.auth.uid || resource.data.sellerId == request.auth.uid || isSuperAdmin());
+      allow create: if isSignedIn() && isValidId(orderId) &&
+        (incoming().customerId == request.auth.uid || isSuperAdmin()) &&
+        incoming().keys().hasAll(['orderNumber', 'customerId', 'customerName', 'customerMobile', 'customerPinCode', 'customerAddress', 'sellerId', 'sellerName', 'sellerPickupAddress', 'sellerPickupPinCode', 'productId', 'productTitle', 'quantity', 'unitPriceInr', 'shippingFeeInr', 'gstAmountInr', 'totalAmountInr', 'paymentMethod', 'paymentStatus', 'orderStatus', 'courierPartner', 'pickupStatus', 'codRemitted', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['orderNumber', 'customerId', 'customerName', 'customerMobile', 'customerPinCode', 'customerAddress', 'customerCity', 'customerState', 'sellerId', 'sellerName', 'sellerPickupAddress', 'sellerPickupPinCode', 'productId', 'productTitle', 'quantity', 'unitPriceInr', 'shippingFeeInr', 'gstAmountInr', 'totalAmountInr', 'paymentMethod', 'upiApp', 'upiIdOrRef', 'paymentStatus', 'razorpayPaymentId', 'orderStatus', 'courierPartner', 'awbNumber', 'trackingUrl', 'pickupStatus', 'pickupDate', 'pickupBookingId', 'codRemitted', 'createdAt', 'updatedAt']) &&
+        incoming().orderStatus == 'PLACED' &&
+        incoming().codRemitted == false &&
+        isValidOrder(incoming());
+      allow update: if isSignedIn() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().orderNumber == existing().orderNumber &&
+        incoming().customerId == existing().customerId &&
+        incoming().sellerId == existing().sellerId &&
+        incoming().createdAt == existing().createdAt && (
+          isSuperAdmin() ||
+          // Customer Action: Cancel or Request Return or Verify UPI Payment (blocked if already CANCELLED)
+          (existing().customerId == request.auth.uid &&
+           existing().orderStatus != 'CANCELLED' &&
+           incoming().orderStatus in ['PLACED', 'CANCELLED', 'RETURN_REQUESTED'] &&
+           incoming().codRemitted == existing().codRemitted &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['orderStatus', 'paymentStatus', 'razorpayPaymentId', 'upiIdOrRef', 'updatedAt'])) ||
+          // Seller Action: Confirm, Pack, Book Courier AWB, Schedule/Reschedule Pickup (blocked if terminal DELIVERED or CANCELLED)
+          (existing().sellerId == request.auth.uid &&
+           !(existing().orderStatus in ['DELIVERED', 'CANCELLED']) &&
+           incoming().codRemitted == existing().codRemitted &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['orderStatus', 'courierPartner', 'awbNumber', 'trackingUrl', 'pickupStatus', 'pickupDate', 'pickupBookingId', 'paymentStatus', 'updatedAt']))
+        );
+      allow delete: if isSuperAdmin() && isValidId(orderId);
+    }
+
+    // 8. Abandoned Checkouts (visible to Customer & Super Admin)
+    match /abandonedCheckouts/{checkoutId} {
+      allow get: if isSignedIn() && isValidId(checkoutId) &&
+        (existing().customerId == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() &&
+        (resource.data.customerId == request.auth.uid || isSuperAdmin());
+      allow create: if isSignedIn() && isValidId(checkoutId) &&
+        (incoming().customerId == request.auth.uid || isSuperAdmin()) &&
+        incoming().keys().hasAll(['customerId', 'customerName', 'customerMobile', 'productId', 'productTitle', 'amountInr', 'paymentMethod', 'stage', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['customerId', 'customerName', 'customerMobile', 'productId', 'productTitle', 'amountInr', 'paymentMethod', 'upiApp', 'stage', 'failureReason', 'createdAt', 'updatedAt']) &&
+        isValidAbandonedCheckout(incoming());
+      allow update: if isSignedIn() && isValidId(checkoutId) && isValidAbandonedCheckout(incoming()) &&
+        incoming().customerId == existing().customerId &&
+        incoming().createdAt == existing().createdAt && (
+          isSuperAdmin() ||
+          (existing().customerId == request.auth.uid &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'failureReason', 'updatedAt']))
+        );
+      allow delete: if isSuperAdmin() && isValidId(checkoutId);
+    }
+
+    // 9. Admin SMS Notification Logs (strictly targeting Admin Mobile 6204879354)
+    match /adminSmsLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) &&
+        (existing().actorUserId == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() &&
+        (resource.data.actorUserId == request.auth.uid || isSuperAdmin());
+      allow create: if isSignedIn() && isValidId(logId) &&
+        incoming().actorUserId == request.auth.uid &&
+        incoming().keys().hasAll(['actorUserId', 'adminMobile', 'eventType', 'customerName', 'customerMobile', 'orderNumber', 'amountInr', 'paymentStatus', 'messageBody', 'gatewayMode', 'deliveryStatus', 'createdAt']) &&
+        incoming().keys().hasOnly(['actorUserId', 'adminMobile', 'eventType', 'customerName', 'customerMobile', 'orderNumber', 'amountInr', 'paymentStatus', 'messageBody', 'gatewayMode', 'deliveryStatus', 'createdAt']) &&
+        isValidAdminSmsLog(incoming());
+      allow update, delete: if isSuperAdmin() && isValidId(logId);
+    }
+
+    // 10. Customer Complaints
+    match /complaints/{complaintId} {
+      allow get: if isSignedIn() && isValidId(complaintId) &&
+        (existing().customerId == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() &&
+        (resource.data.customerId == request.auth.uid || isSuperAdmin());
+      allow create: if isSignedIn() && isValidId(complaintId) &&
+        incoming().customerId == request.auth.uid &&
+        incoming().status == 'OPEN' &&
+        incoming().keys().hasAll(['customerId', 'customerName', 'orderNumber', 'subject', 'details', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['customerId', 'customerName', 'orderNumber', 'subject', 'details', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+        isValidComplaint(incoming());
+      allow update: if isSignedIn() && isValidId(complaintId) && isValidComplaint(incoming()) &&
+        incoming().customerId == existing().customerId &&
+        incoming().createdAt == existing().createdAt && (
+          isSuperAdmin() ||
+          (existing().customerId == request.auth.uid &&
+           incoming().status == existing().status &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['details', 'updatedAt']))
+        );
+      allow delete: if isSuperAdmin() && isValidId(complaintId);
+    }
+
+    // 11. Platform Settings (Super Admin writable; signed-in users can read config)
+    match /platformSettings/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() && isValidId(configId) &&
+        incoming().keys().hasAll(['heroBannerTitle', 'heroBannerSubtitle', 'promoStripText', 'defaultCommissionPercent', 'autoCourierMode', 'sandboxMode', 'adminAlertMobile', 'featuredCategories', 'updatedAt']) &&
+        incoming().keys().hasOnly(['heroBannerTitle', 'heroBannerSubtitle', 'promoStripText', 'defaultCommissionPercent', 'autoCourierMode', 'sandboxMode', 'adminAlertMobile', 'featuredCategories', 'updatedAt']) &&
+        isValidPlatformConfig(incoming());
+      allow update: if isSuperAdmin() && isValidId(configId) && isValidPlatformConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['heroBannerTitle', 'heroBannerSubtitle', 'promoStripText', 'defaultCommissionPercent', 'autoCourierMode', 'sandboxMode', 'adminAlertMobile', 'featuredCategories', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

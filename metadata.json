@@ -1,0 +1,6 @@
+{
+  "name": "BharatBazaar",
+  "description": "India-only multi-vendor e-commerce marketplace with Seller, Customer, and Super Admin systems, INR UPI & COD checkout, 5 courier APIs, pickup management, mini-stores, and Admin SMS alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

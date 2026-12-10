@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BharatBazaar — India Multi-Vendor E-Commerce Marketplace (INR ₹)</title>
+  <meta name="description" content="India-only multi-vendor e-commerce marketplace with Seller Mini-Stores, Bulk Catalogue Uploads, UPI & COD Checkout, 5 Courier Integrations, Pickup Management, and Super Admin SMS Alerts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./docs/styles.css" />
+</head>
+<body>
+  <!-- Top India Promo Strip -->
+  <div class="promo-strip" id="promoStrip">
+    <span>🇮🇳 100% India Marketplace • INR (₹) Only • GST Verified Sellers • Instant UPI &amp; COD • 5 Pan-India Couriers</span>
+  </div>
+
+  <!-- Main Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#shop" class="brand" id="brandHomeLink">
+        <span class="brand-mark">B</span>
+        <div>
+          <strong class="brand-title">BharatBazaar</strong>
+          <small class="brand-sub">INDIA MULTI-VENDOR</small>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-view="shop">Shop</button>
+        <button class="nav-btn" data-view="stores">Seller Stores</button>
+        <button class="nav-btn" data-view="orders">My Orders</button>
+        <button class="nav-btn" data-view="seller">Seller Hub</button>
+        <button class="nav-btn admin-only hidden" data-view="admin" id="adminNavBtn">Super Admin</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle White / Dark Theme" aria-label="Toggle Theme">🌙</button>
+        <button class="pill-btn" id="accountBtn">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- VIEW 1: SHOP / HOMEPAGE -->
+    <section id="view-shop" class="view-section">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="badge badge-gold">PAN-INDIA EXPRESS • 5 COURIER PARTNERS</span>
+          <h1 id="heroTitle">Curated Indian Craft &amp; Modern Commerce</h1>
+          <p id="heroSubtitle">Shop directly from GST-verified Indian sellers. Pay seamlessly via UPI (GPay, PhonePe, Paytm, BHIM) or Cash on Delivery across every serviceable Indian PIN code.</p>
+          <div class="hero-cta-row">
+            <button class="btn btn-gold" id="heroStartSellingBtn">Become a Seller (From ₹20)</button>
+            <button class="btn btn-outline-light" id="heroBrowseStoresBtn">Explore Seller Mini-Stores</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="mini-stat"><strong>₹ INR</strong><span>India Only Currency</span></div>
+          <div class="mini-stat"><strong>5 APIs</strong><span>Shiprocket • Delhivery • Blue Dart • Xpressbees • Ecom</span></div>
+          <div class="mini-stat"><strong>UPI + COD</strong><span>Instant Verification</span></div>
+          <div class="mini-stat"><strong>PDF Labels</strong><span>Auto Pickup Booking</span></div>
+        </div>
+      </div>
+
+      <!-- Search & India PIN Code Checker -->
+      <div class="toolbar-grid">
+        <input type="search" id="searchInput" class="input" placeholder="Search Indian products, Banarasi silk, electronics, store names..." />
+        <div class="pin-checker">
+          <input type="text" id="deliveryPinInput" class="input" maxlength="6" value="110001" placeholder="6-digit India PIN" />
+          <span id="pinStatusBadge" class="badge badge-success">Serviceable: New Delhi, Delhi</span>
+        </div>
+      </div>
+
+      <!-- Category Chips -->
+      <div class="chip-row" id="categoryChips"></div>
+
+      <!-- Featured Seller Mini-Stores -->
+      <div class="section-head">
+        <div>
+          <h2>Featured Seller Mini-Stores</h2>
+          <p class="muted">Every approved seller gets a branded storefront at <code>bharatbazaar.in/store/sellername</code></p>
+        </div>
+      </div>
+      <div class="stores-carousel" id="featuredStoresRow"></div>
+
+      <!-- Product Grid -->
+      <div class="section-head">
+        <div>
+          <h2>Approved Indian Products</h2>
+          <p class="muted" id="productCountSub">Showing verified listings in Indian Rupees (₹)</p>
+        </div>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- VIEW 2: SELLER MINI-STORES DIRECTORY & STOREFRONT VIEWER -->
+    <section id="view-stores" class="view-section hidden">
+      <div id="storesDirectoryWrap">
+        <div class="section-head">
+          <div>
+            <h2>Indian Seller Mini-Stores</h2>
+            <p class="muted">Browse verified storefronts or open any seller's custom store URL</p>
+          </div>
+        </div>
+        <div class="store-grid" id="allStoresGrid"></div>
+      </div>
+
+      <div id="singleStoreWrap" class="hidden"></div>
+    </section>
+
+    <!-- VIEW 3: CUSTOMER ORDERS & COMPLAINTS -->
+    <section id="view-orders" class="view-section hidden">
+      <div class="section-head">
+        <div>
+          <h2>My Orders, Live Courier Tracking &amp; Support</h2>
+          <p class="muted">Track AWB, pickup status, cancel orders (triggers instant Admin SMS alert to 6204879354), or request returns</p>
+        </div>
+      </div>
+      <div id="customerOrdersList" class="stack-list"></div>
+
+      <div class="card mt-24">
+        <h3>Raise a Customer Complaint</h3>
+        <form id="complaintForm" class="form-grid">
+          <input type="text" id="compOrderNo" class="input" placeholder="Order Number (e.g. BB-261208-A1B2)" required />
+          <input type="text" id="compSubject" class="input" placeholder="Complaint Subject" required />
+          <textarea id="compDetails" class="input full-span" rows="3" placeholder="Describe your delivery, payment, or product issue..." required></textarea>
+          <button type="submit" class="btn btn-primary">Submit Complaint to Owner</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SELLER HUB -->
+    <section id="view-seller" class="view-section hidden">
+      <div class="section-head">
+        <div>
+          <h2>Seller Dashboard</h2>
+          <p class="muted">KYC Registration, Subscription Plans (₹20–₹300), Bulk Catalogue Upload, Create Your Own Store &amp; Pickup Management</p>
+        </div>
+        <span id="sellerStatusPill" class="badge badge-gold">Not Registered Yet</span>
+      </div>
+
+      <div class="subtab-row" id="sellerTabs">
+        <button class="chip active" data-sellertab="kyc">1. Profile, KYC &amp; Plans</button>
+        <button class="chip" data-sellertab="catalogue">2. Catalogue Upload (CSV/ZIP)</button>
+        <button class="chip" data-sellertab="ministore">3. Create Your Own Store</button>
+        <button class="chip" data-sellertab="pickups">4. Orders, PDF Labels &amp; Pickups</button>
+      </div>
+
+      <!-- Seller Subtab 1: KYC & Subscription Plans -->
+      <div id="seller-tab-kyc" class="seller-pane">
+        <div class="kpi-grid" id="sellerKpiGrid"></div>
+        <h3 class="mt-20">Seller Subscription Plans (INR ₹ — Owner Always FREE ₹0)</h3>
+        <div class="plan-grid" id="sellerPlanGrid"></div>
+
+        <div class="card mt-20">
+          <h3>Indian Seller Registration &amp; KYC Verification</h3>
+          <form id="sellerRegisterForm" class="form-grid">
+            <input type="text" id="selFullName" class="input" placeholder="Full Name" required />
+            <input type="text" id="selBusinessName" class="input" placeholder="Business / Brand Legal Name" required />
+            <input type="email" id="selEmail" class="input" placeholder="Email Address" required />
+            <div class="inline-field">
+              <input type="tel" id="selMobile" class="input" maxlength="10" placeholder="10-Digit India Mobile" required />
+              <button type="button" class="btn btn-outline" id="sendSellerOtpBtn">Send OTP</button>
+            </div>
+            <div class="inline-field">
+              <input type="text" id="selOtpInput" class="input" maxlength="6" placeholder="Enter 6-Digit Mobile/Email OTP" />
+              <button type="button" class="btn btn-outline" id="verifySellerOtpBtn">Verify OTP</button>
+            </div>
+            <input type="password" id="selPassword" class="input" placeholder="Seller Account Password" required />
+            <input type="text" id="selGst" class="input" maxlength="15" placeholder="GST Number (e.g. 08ABCDE1234F1Z5)" required />
+            <input type="text" id="selPan" class="input" maxlength="10" placeholder="PAN Card (e.g. ABCDE1234F)" required />
+            <input type="text" id="selAadhaar" class="input" maxlength="4" placeholder="Aadhaar Last 4 Digits (KYC)" required />
+            <input type="text" id="selPickupPin" class="input" maxlength="6" placeholder="Pickup PIN Code (6-digit India)" required />
+            <input type="text" id="selAddress" class="input full-span" placeholder="Registered Indian Business &amp; Pickup Address" required />
+            <input type="text" id="selBankHolder" class="input" placeholder="Bank Account Holder Name" required />
+            <input type="text" id="selBankAcc" class="input" placeholder="Bank Account Number" required />
+            <input type="text" id="selIfsc" class="input" maxlength="11" placeholder="Indian IFSC Code (e.g. SBIN0001234)" required />
+            <div class="full-span">
+              <button type="submit" class="btn btn-primary" id="sellerRegisterSubmitBtn">Submit Seller KYC &amp; Activate Subscription</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Seller Subtab 2: Complete Catalogue Upload -->
+      <div id="seller-tab-catalogue" class="seller-pane hidden">
+        <div class="card">
+          <h3>Bulk Upload (CSV, Excel CSV/TSV, or ZIP Archive with Images)</h3>
+          <p class="muted">Columns: <code>title,description,category,subcategory,sku,hsn,gst,mrp,selling_price,stock,weight_grams,dimensions,variants,specs</code></p>
+          <div class="hero-cta-row mt-12">
+            <label class="btn btn-outline">
+              📄 Import CSV / Excel
+              <input type="file" id="csvImportInput" accept=".csv,.tsv,.txt" hidden />
+            </label>
+            <label class="btn btn-outline">
+              📦 Upload ZIP Archive
+              <input type="file" id="zipImportInput" accept=".zip" hidden />
+            </label>
+            <button type="button" class="btn btn-outline" id="downloadSampleCsvBtn">⬇ Sample CSV Template</button>
+          </div>
+          <div id="bulkPreviewBox" class="hidden mt-12"></div>
+        </div>
+
+        <div class="card mt-20">
+          <h3>Multi-Product Catalogue Builder &amp; Preview</h3>
+          <form id="manualProductForm" class="form-grid">
+            <input type="text" id="catTitle" class="input" placeholder="Catalogue Name (e.g. Festive Banarasi Edit)" required />
+            <select id="catCategory" class="input"></select>
+            <input type="text" id="catSubcategory" class="input" placeholder="Subcategory (e.g. Sarees / Audio)" value="Premium" required />
+            <input type="text" id="prodTitle" class="input" placeholder="Product Title" required />
+            <textarea id="prodDesc" class="input full-span" rows="2" placeholder="Product Description" required></textarea>
+            <input type="text" id="prodSpecs" class="input full-span" placeholder="Specifications (Fabric, Material, Warranty)" />
+            <input type="number" id="prodMrp" class="input" min="1" placeholder="MRP (₹)" required />
+            <input type="number" id="prodPrice" class="input" min="1" placeholder="Selling Price (₹)" required />
+            <input type="number" id="prodStock" class="input" min="1" value="25" placeholder="Stock Qty" required />
+            <input type="text" id="prodHsn" class="input" value="6204" placeholder="HSN Code" required />
+            <input type="number" id="prodGst" class="input" min="0" max="28" value="12" placeholder="GST %" required />
+            <input type="text" id="prodSku" class="input" placeholder="SKU (e.g. BB-1001)" required />
+            <input type="number" id="prodWeight" class="input" min="50" value="450" placeholder="Weight (grams)" required />
+            <input type="text" id="prodDims" class="input" value="24x18x8" placeholder="Dimensions (LxWxH cm)" />
+            <input type="text" id="prodVariants" class="input" value="Standard" placeholder="Variants (Sizes / Colors)" />
+            <label class="input file-input-label">
+              📷 Upload Product Photos
+              <input type="file" id="prodPhotosInput" accept="image/*" multiple hidden />
+            </label>
+            <div class="full-span hero-cta-row">
+              <button type="submit" class="btn btn-outline">+ Add Product to Catalogue Queue</button>
+              <button type="button" class="btn btn-primary" id="submitCatalogueBtn">Preview &amp; Submit Catalogue for Owner Approval</button>
+            </div>
+          </form>
+          <div id="catalogueQueueBox" class="mt-12"></div>
+        </div>
+
+        <h3 class="mt-20">Your Uploaded Catalogues</h3>
+        <div id="sellerCataloguesList" class="stack-list"></div>
+      </div>
+
+      <!-- Seller Subtab 3: Create Your Own Store -->
+      <div id="seller-tab-ministore" class="seller-pane hidden">
+        <div class="card">
+          <h3>Create Your Own Store — Branded Seller Mini-Website Builder</h3>
+          <div id="storeLivePreviewBanner" class="store-preview-banner mt-12"></div>
+          <form id="miniStoreForm" class="form-grid mt-12">
+            <input type="text" id="stName" class="input" placeholder="Custom Store Name" required />
+            <input type="text" id="stSlug" class="input" placeholder="Shareable Slug (e.g. jaipur-loom)" required />
+            <input type="text" id="stTagline" class="input full-span" placeholder="Store Tagline" />
+            <textarea id="stDesc" class="input full-span" rows="2" placeholder="Store Story &amp; Catalogue Description" required></textarea>
+            <input type="tel" id="stPhone" class="input" maxlength="10" placeholder="Store Contact Mobile (+91)" required />
+            <input type="email" id="stEmail" class="input" placeholder="Store Contact Email" required />
+            <input type="text" id="stCity" class="input" placeholder="Indian City" value="Jaipur" />
+            <select id="stTheme" class="input">
+              <option value="ROYAL_INDIGO">Royal Indigo</option>
+              <option value="SAFFRON_GOLD">Saffron Gold</option>
+              <option value="EMERALD_SILK">Emerald Silk</option>
+              <option value="OBSIDIAN_LUXE">Obsidian Luxe</option>
+            </select>
+            <label class="input file-input-label">
+              🖼 Upload Store Logo
+              <input type="file" id="stLogoInput" accept="image/*" hidden />
+            </label>
+            <label class="input file-input-label">
+              🌄 Upload Store Banner
+              <input type="file" id="stBannerInput" accept="image/*" hidden />
+            </label>
+            <div class="full-span hero-cta-row">
+              <button type="submit" class="btn btn-primary">Save &amp; Publish Mini-Store</button>
+              <button type="button" class="btn btn-outline" id="openMyMiniStoreBtn">Open Live Store Page</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Seller Subtab 4: Pickup Management & Shipping Labels -->
+      <div id="seller-tab-pickups" class="seller-pane hidden">
+        <div class="section-head">
+          <div>
+            <h3>Pickup Management &amp; Printable Shipping Labels</h3>
+            <p class="muted">Confirm &amp; pack parcel → Auto-check 5 Couriers → Generate AWB → Print PDF Label → Schedule Pickup API</p>
+          </div>
+        </div>
+        <div id="sellerOrdersPickupList" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: SUPER ADMIN / OWNER DASHBOARD (princrohit@gmail.com ONLY) -->
+    <section id="view-admin" class="view-section hidden">
+      <div class="owner-ribbon">
+        <div>
+          <span class="badge badge-gold">PERMANENT SUPER ADMIN • OWNER SUBSCRIPTION FREE (₹0)</span>
+          <h2>Owner Control Tower</h2>
+          <p class="muted-light">Registered Owner: <strong>princrohit@gmail.com</strong> • Admin SMS Mobile: <strong>+91 6204879354</strong></p>
+        </div>
+        <button class="btn btn-gold" id="adminTestSmsBtn">📲 Send Test SMS to 6204879354</button>
+      </div>
+
+      <div class="subtab-row" id="adminTabs">
+        <button class="chip active" data-admintab="overview">Overview &amp; Drop-Offs</button>
+        <button class="chip" data-admintab="sms">SMS Alerts (6204879354)</button>
+        <button class="chip" data-admintab="approvals">Sellers, Catalogues &amp; Stores</button>
+        <button class="chip" data-admintab="couriers">5 Couriers &amp; Pickup Control</button>
+        <button class="chip" data-admintab="settings">Plans, Design, APIs &amp; Complaints</button>
+      </div>
+
+      <div id="admin-tab-overview" class="admin-pane">
+        <div class="kpi-grid" id="adminKpiGrid"></div>
+        <h3 class="mt-20">Incomplete / Abandoned Payment Checkouts</h3>
+        <div id="adminAbandonedList" class="stack-list"></div>
+      </div>
+
+      <div id="admin-tab-sms" class="admin-pane hidden">
+        <div class="card">
+          <h3>Admin Mobile Payment &amp; Order SMS Gateway (+91 6204879354)</h3>
+          <p class="muted">Instant alerts for UPI Payment Success, Failed Payment, New Order, Order Cancellation &amp; Abandoned Checkout — locked exclusively to Admin Mobile <strong>6204879354</strong>.</p>
+          <div id="adminSmsLogsList" class="stack-list mt-12"></div>
+        </div>
+      </div>
+
+      <div id="admin-tab-approvals" class="admin-pane hidden">
+        <h3>Seller Approvals &amp; KYC Audit</h3>
+        <div id="adminSellersList" class="stack-list"></div>
+        <h3 class="mt-20">Catalogue &amp; Product Approvals</h3>
+        <div id="adminCataloguesList" class="stack-list"></div>
+        <h3 class="mt-20">All Seller Mini-Stores</h3>
+        <div id="adminStoresList" class="stack-list"></div>
+      </div>
+
+      <div id="admin-tab-couriers" class="admin-pane hidden">
+        <div class="courier-grid" id="adminCourierHealthGrid"></div>
+        <h3 class="mt-20">All Marketplace Orders — Manual Courier Override, Pickup Reschedule, COD Remittance &amp; RTO</h3>
+        <div id="adminOrdersCourierList" class="stack-list"></div>
+      </div>
+
+      <div id="admin-tab-settings" class="admin-pane hidden">
+        <div class="card">
+          <h3>Website Design, Commission &amp; API Credentials (Sandbox / Live)</h3>
+          <form id="adminSettingsForm" class="form-grid">
+            <input type="text" id="cfgHeroTitle" class="input" placeholder="Homepage Hero Title" />
+            <input type="text" id="cfgPromoStrip" class="input" placeholder="Top Promo Strip Text" />
+            <input type="text" id="cfgHeroSub" class="input full-span" placeholder="Homepage Hero Subtitle" />
+            <input type="number" id="cfgCommission" class="input" min="0" max="50" step="0.5" placeholder="Default Commission %" />
+            <select id="cfgAutoCourier" class="input">
+              <option value="BALANCED">Auto-Courier: Balanced (Best SLA + Rate)</option>
+              <option value="CHEAPEST">Auto-Courier: Cheapest INR Rate</option>
+              <option value="FASTEST">Auto-Courier: Fastest ETA</option>
+            </select>
+            <input type="password" id="cfgRazorpayKey" class="input" placeholder="Razorpay Key ID (blank = Sandbox)" />
+            <input type="password" id="cfgSmsApiKey" class="input" placeholder="Fast2SMS / MSG91 API Key (blank = Sandbox)" />
+            <input type="password" id="cfgShiprocketToken" class="input" placeholder="Shiprocket Bearer Token (blank = Sandbox)" />
+            <input type="password" id="cfgDelhiveryToken" class="input" placeholder="Delhivery API Token (blank = Sandbox)" />
+            <div class="full-span">
+              <button type="submit" class="btn btn-primary">Save Owner Settings</button>
+            </div>
+          </form>
+        </div>
+
+        <h3 class="mt-20">Configure Seller Subscription Plans (₹20 – ₹300)</h3>
+        <div id="adminPlansEditor" class="plan-grid"></div>
+
+        <h3 class="mt-20">Customer Complaints</h3>
+        <div id="adminComplaintsList" class="stack-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Account / Sign-In Modal -->
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Sign In to BharatBazaar India</h3>
+        <button class="icon-btn" id="closeAuthModal">✕</button>
+      </div>
+      <p class="muted">Enter your email and Indian mobile number. Sign in with <code>princrohit@gmail.com</code> for permanent FREE Super Admin access.</p>
+      <form id="authForm" class="stack-list mt-12">
+        <input type="text" id="authName" class="input" placeholder="Full Name" required />
+        <input type="email" id="authEmail" class="input" placeholder="Email Address (Owner: princrohit@gmail.com)" required />
+        <input type="tel" id="authMobile" class="input" maxlength="10" placeholder="10-Digit Indian Mobile Number" required />
+        <input type="text" id="authPin" class="input" maxlength="6" placeholder="6-Digit Indian PIN Code" value="110001" required />
+        <button type="submit" class="btn btn-primary">Continue to Marketplace</button>
+        <button type="button" class="btn btn-gold" id="quickOwnerLoginBtn">Quick Sign In as Super Admin (princrohit@gmail.com)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Checkout Modal (UPI + COD + 5 Courier Quotes) -->
+  <div id="checkoutModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h3 id="checkoutHeading">India Express Checkout</h3>
+        <button class="icon-btn" id="closeCheckoutModal">✕</button>
+      </div>
+      <div id="checkoutBody"></div>
+    </div>
+  </div>
+
+  <!-- Printable Shipping Label Area (Hidden on screen, shown in print/PDF) -->
+  <div id="printableLabelSheet" class="printable-label-sheet hidden"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 BharatBazaar India • Operating Exclusively in India (INR ₹)</span>
+      <span>5 Courier APIs • UPI &amp; COD • Owner Admin Alerts: +91 6204879354</span>
+    </div>
+  </footer>
+
+  <script src="./docs/app.js"></script>
+</body>
+</html>
